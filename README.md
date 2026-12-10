@@ -232,6 +232,7 @@ le devis de test `data/eval-fixtures/repair-estimate-2027-01-04.txt`, daté apr�
 le scénario `devis-anterieur` vérifie que S7 déclenche une revue de vérification.
 Les références de citations et le sens des cinq clauses fictives sont contrôlés.
 Le [rapport technique](results/rapport-vericlaim.pdf) est disponible au format PDF.
+English version: [report-vericlaim-en.pdf](results/report-vericlaim-en.pdf).
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
 

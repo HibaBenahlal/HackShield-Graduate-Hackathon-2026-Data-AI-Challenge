@@ -75,6 +75,7 @@ class Claim(BaseModel):
     estimated_amount_eur: float | None = None
     attachments: list[Attachment] = Field(default_factory=list)
     reported_by: str | None = None
+    source_file: str | None = None  # name of the JSON file the claim came from
     raw: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -84,8 +85,8 @@ class Claim(BaseModel):
 class Policy(BaseModel):
     policy_id: str
     product: str
-    effective_from: str
-    effective_to: str
+    effective_from: str | None = None  # None for an inline policy (sample-claim)
+    effective_to: str | None = None
     coverage: list[str]
     deductible_eur: float
 

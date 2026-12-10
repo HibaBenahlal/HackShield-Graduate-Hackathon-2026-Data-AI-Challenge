@@ -1,0 +1,3 @@
+# Optional: YOLO backend of the image agent (heavy: pulls torch).
+# pip install -r requirements.txt -r requirements-vision.txt
+ultralytics>=8

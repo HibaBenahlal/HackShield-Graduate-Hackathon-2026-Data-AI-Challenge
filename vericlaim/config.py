@@ -29,3 +29,9 @@ EVIDENCE_STORE_SCHEMA_PATH = CONTRACTS_DIR / "evidence-store.schema.json"
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "ollama/qwen2.5:7b")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+
+
+# Optional vision model (image agent, "yolo" backend). Relative paths are resolved
+# against the project root.
+_yolo_weights = Path(os.getenv("VERICLAIM_YOLO_WEIGHTS") or "models/vehide_yolov8.pt")
+YOLO_WEIGHTS_PATH = _yolo_weights if _yolo_weights.is_absolute() else PROJECT_ROOT / _yolo_weights

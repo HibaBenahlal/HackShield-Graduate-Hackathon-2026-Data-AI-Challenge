@@ -48,7 +48,7 @@ def _build_attachment(item: str | dict, base_dir: Path) -> Attachment:
     )
 
 
-def _normalize_claim(raw: dict, base_dir: Path) -> Claim:
+def _normalize_claim(raw: dict, base_dir: Path, source_file: str | None = None) -> Claim:
     """Map either claim format (synthetic list or sample-claim) to Claim."""
     inc = raw.get("incident", {})
     policy = raw.get("policy") or {}
@@ -67,6 +67,7 @@ def _normalize_claim(raw: dict, base_dir: Path) -> Claim:
         estimated_amount_eur=amount,
         attachments=[_build_attachment(a, base_dir) for a in raw.get("attachments", [])],
         reported_by=raw.get("reported_by"),
+        source_file=source_file,
         raw=raw,
     )
 
@@ -76,7 +77,7 @@ def load_claims(path: str | Path) -> list[Claim]:
     path = Path(path).resolve()
     data = _read_json(path)
     items = data if isinstance(data, list) else [data]
-    return [_normalize_claim(item, path.parent) for item in items]
+    return [_normalize_claim(item, path.parent, path.name) for item in items]
 
 
 def load_policies(path: str | Path) -> dict[str, Policy]:

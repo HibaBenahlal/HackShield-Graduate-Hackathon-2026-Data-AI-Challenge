@@ -1,0 +1,126 @@
+{
+  "evidence_store": {
+    "claim_id": "CLM-SYN-002",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident",
+        "source_type": "form",
+        "source_ref": "claims.json#CLM-SYN-002/incident",
+        "claim": "Front impact at low speed.",
+        "confidence": 1.0,
+        "attributes": {
+          "date": "2026-11-20",
+          "incident_type": "collision",
+          "amount_eur": 4200.0,
+          "declared_at": null
+        }
+      },
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-002",
+        "claim": "Garanties et franchise de la police POL-SYN-AUTO-002.",
+        "confidence": 1.0,
+        "attributes": {
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "start": "2026-01-01",
+          "end": "2026-12-31",
+          "deductible_eur": 500.0
+        }
+      },
+      {
+        "evidence_id": "ev-image-1",
+        "source_type": "image",
+        "source_ref": "../sample-claim/damage-front-bumper.svg",
+        "claim": "Vehicule vu de face avec un pare-chocs intact.",
+        "confidence": 0.9,
+        "attributes": {
+          "severity": "none",
+          "zone": null,
+          "method": "svg_annotation"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-01",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-01",
+        "claim": "## Clause C-01 - Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-01"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-05",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-05",
+        "claim": "## Clause C-05 - Deductible\n\nWhen a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-05"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-04",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-04",
+        "claim": "## Clause C-04 - Fraud review\n\nMaterial contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-04"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-03",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-03",
+        "claim": "## Clause C-03 - Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-03"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": [],
+      "evidence_ids": [],
+      "assessable": false,
+      "method": "rules"
+    },
+    "consistency": {
+      "status": "ambiguous",
+      "issues": [
+        "Devis exploitable manquant."
+      ]
+    },
+    "errors": []
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-002",
+    "decision": "undetermined",
+    "route": "human_review",
+    "fraud_score": null,
+    "fraud_risk": "unknown",
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "citations": [
+      "ev-form-incident",
+      "ev-policy-coverage",
+      "C-03"
+    ],
+    "confidence": 0.5,
+    "needs_human_review": true,
+    "missing_documents": [
+      "repair_estimate"
+    ],
+    "explanation": "Une pièce obligatoire manque ou ne permet pas d'établir un constat."
+  },
+  "letter": "Objet : dossier CLM-SYN-002\n\nMadame, Monsieur,\n\nUne pièce obligatoire manque ou ne permet pas d'établir un constat.\n\nCordialement,\nService sinistres VeriClaim",
+  "letter_mode": "template"
+}

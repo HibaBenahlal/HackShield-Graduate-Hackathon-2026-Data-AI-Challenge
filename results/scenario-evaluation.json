@@ -1,0 +1,156 @@
+{
+  "passed": 10,
+  "total": 10,
+  "scenarios": [
+    {
+      "id": "date-debut",
+      "expected": [
+        "covered",
+        "automatic",
+        1550
+      ],
+      "actual": [
+        "covered",
+        "automatic",
+        1550.0
+      ],
+      "matches": true,
+      "valid_citations": true
+    },
+    {
+      "id": "date-fin",
+      "expected": [
+        "covered",
+        "automatic",
+        1550
+      ],
+      "actual": [
+        "covered",
+        "automatic",
+        1550.0
+      ],
+      "matches": true,
+      "valid_citations": true
+    },
+    {
+      "id": "avant-periode",
+      "expected": [
+        "not_covered",
+        "automatic",
+        0
+      ],
+      "actual": [
+        "not_covered",
+        "automatic",
+        0
+      ],
+      "matches": true,
+      "valid_citations": true
+    },
+    {
+      "id": "apres-periode",
+      "expected": [
+        "not_covered",
+        "automatic",
+        0
+      ],
+      "actual": [
+        "not_covered",
+        "automatic",
+        0
+      ],
+      "matches": true,
+      "valid_citations": true
+    },
+    {
+      "id": "franchise-plafonnee",
+      "expected": [
+        "covered",
+        "automatic",
+        0
+      ],
+      "actual": [
+        "covered",
+        "automatic",
+        0.0
+      ],
+      "matches": true,
+      "valid_citations": true
+    },
+    {
+      "id": "devis-seul",
+      "expected": [
+        "undetermined",
+        "human_review",
+        null
+      ],
+      "actual": [
+        "undetermined",
+        "human_review",
+        null
+      ],
+      "matches": true,
+      "valid_citations": true
+    },
+    {
+      "id": "devis-absent",
+      "expected": [
+        "undetermined",
+        "human_review",
+        null
+      ],
+      "actual": [
+        "undetermined",
+        "human_review",
+        null
+      ],
+      "matches": true,
+      "valid_citations": true
+    },
+    {
+      "id": "piece-introuvable",
+      "expected": [
+        "undetermined",
+        "human_review",
+        null
+      ],
+      "actual": [
+        "undetermined",
+        "human_review",
+        null
+      ],
+      "matches": true,
+      "valid_citations": true
+    },
+    {
+      "id": "ecart-montant",
+      "expected": [
+        "undetermined",
+        "fraud_review",
+        null
+      ],
+      "actual": [
+        "undetermined",
+        "fraud_review",
+        null
+      ],
+      "matches": true,
+      "valid_citations": true
+    },
+    {
+      "id": "panne-sans-piece",
+      "expected": [
+        "not_covered",
+        "automatic",
+        0
+      ],
+      "actual": [
+        "not_covered",
+        "automatic",
+        0
+      ],
+      "matches": true,
+      "valid_citations": true
+    }
+  ]
+}

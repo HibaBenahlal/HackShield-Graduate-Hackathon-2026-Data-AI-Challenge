@@ -1,0 +1,113 @@
+{
+  "evidence_store": {
+    "claim_id": "CLM-SYN-004",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident",
+        "source_type": "form",
+        "source_ref": "claims.json#CLM-SYN-004/incident",
+        "claim": "Engine failure without a collision.",
+        "confidence": 1.0,
+        "attributes": {
+          "date": "2026-11-28",
+          "incident_type": "mechanical_failure",
+          "amount_eur": 3100.0,
+          "declared_at": null
+        }
+      },
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-004",
+        "claim": "Garanties et franchise de la police POL-SYN-AUTO-004.",
+        "confidence": 1.0,
+        "attributes": {
+          "coverage": [
+            "third_party_liability"
+          ],
+          "start": "2026-01-01",
+          "end": "2026-12-31",
+          "deductible_eur": 0.0
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-1",
+        "source_type": "pdf",
+        "source_ref": "../sample-claim/repair-estimate.txt",
+        "claim": "Devis TTC : 1850 EUR.",
+        "confidence": 0.99,
+        "attributes": {
+          "amount_eur": 1850.0,
+          "zone": "aile avant gauche et portiere avant gauche"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-02",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-02",
+        "claim": "## Clause C-02 - Mechanical failure\n\nMechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-02"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-03",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-03",
+        "claim": "## Clause C-03 - Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-03"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-04",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-04",
+        "claim": "## Clause C-04 - Fraud review\n\nMaterial contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-04"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": [],
+      "evidence_ids": [],
+      "assessable": true,
+      "method": "rules"
+    },
+    "consistency": {
+      "status": "ambiguous",
+      "issues": [
+        "Image avec constat exploitable manquante."
+      ]
+    },
+    "errors": []
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-004",
+    "decision": "not_covered",
+    "route": "automatic",
+    "fraud_score": 0.0,
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": 0,
+    "citations": [
+      "ev-form-incident",
+      "ev-policy-coverage",
+      "C-02"
+    ],
+    "confidence": 0.95,
+    "needs_human_review": false,
+    "missing_documents": [
+      "damage_image"
+    ],
+    "explanation": "L'incident ne relève pas de la garantie collision."
+  },
+  "letter": "Objet : dossier CLM-SYN-004\n\nMadame, Monsieur,\n\nL'incident ne relève pas de la garantie collision.\n\nCordialement,\nService sinistres VeriClaim",
+  "letter_mode": "template"
+}

@@ -1,0 +1,15 @@
+{
+  "claim_id": "CLM-DEMO-NEW",
+  "domain": "auto",
+  "policy_id": "POL-SYN-AUTO-001",
+  "incident": {
+    "date": "2026-09-12",
+    "type": "collision",
+    "description": "Choc latéral pendant une manœuvre de stationnement."
+  },
+  "estimated_amount_eur": 1850,
+  "attachments": [
+    "../sample-claim/repair-estimate.txt",
+    "../sample-claim/damage-left-side.svg"
+  ]
+}

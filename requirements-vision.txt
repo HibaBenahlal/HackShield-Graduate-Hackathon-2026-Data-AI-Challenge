@@ -1,3 +1,2 @@
-# Optional: YOLO backend of the image agent (heavy: pulls torch).
-# pip install -r requirements.txt -r requirements-vision.txt
-ultralytics>=8
+# Moteur YOLO optionnel pour les agents et le pipeline.
+ultralytics>=8.3,<9

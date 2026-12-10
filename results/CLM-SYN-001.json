@@ -1,0 +1,126 @@
+{
+  "evidence_store": {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident",
+        "source_type": "form",
+        "source_ref": "claims.json#CLM-SYN-001/incident",
+        "claim": "Lateral impact while parking.",
+        "confidence": 1.0,
+        "attributes": {
+          "date": "2026-11-17",
+          "incident_type": "collision",
+          "amount_eur": 1850.0,
+          "declared_at": null
+        }
+      },
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-001",
+        "claim": "Garanties et franchise de la police POL-SYN-AUTO-001.",
+        "confidence": 1.0,
+        "attributes": {
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "start": "2026-01-01",
+          "end": "2026-12-31",
+          "deductible_eur": 300.0
+        }
+      },
+      {
+        "evidence_id": "ev-image-1",
+        "source_type": "image",
+        "source_ref": "../sample-claim/damage-left-side.svg",
+        "claim": "Vehicule vu de cote avec une zone rouge sur la portiere avant gauche.",
+        "confidence": 0.9,
+        "attributes": {
+          "severity": "moderate",
+          "zone": "portière avant gauche",
+          "method": "svg_annotation"
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-2",
+        "source_type": "pdf",
+        "source_ref": "../sample-claim/repair-estimate.txt",
+        "claim": "Devis TTC : 1850 EUR.",
+        "confidence": 0.99,
+        "attributes": {
+          "amount_eur": 1850.0,
+          "zone": "aile avant gauche et portiere avant gauche"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-01",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-01",
+        "claim": "## Clause C-01 - Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-01"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-05",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-05",
+        "claim": "## Clause C-05 - Deductible\n\nWhen a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-05"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-04",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-04",
+        "claim": "## Clause C-04 - Fraud review\n\nMaterial contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-04"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": [],
+      "evidence_ids": [],
+      "assessable": true,
+      "method": "rules"
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": []
+    },
+    "errors": []
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-001",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.0,
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+      "ev-form-incident",
+      "ev-policy-coverage",
+      "ev-pdf-estimate-2",
+      "ev-image-1",
+      "C-01",
+      "C-05"
+    ],
+    "confidence": 0.9,
+    "needs_human_review": false,
+    "missing_documents": [],
+    "explanation": "Collision couverte. Montant éligible après franchise : 1550 EUR."
+  },
+  "letter": "Objet : dossier CLM-SYN-001\n\nMadame, Monsieur,\n\nCollision couverte. Montant éligible après franchise : 1550 EUR.\n\nCordialement,\nService sinistres VeriClaim",
+  "letter_mode": "template"
+}

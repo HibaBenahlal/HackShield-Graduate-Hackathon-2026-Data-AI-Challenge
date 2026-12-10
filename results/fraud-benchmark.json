@@ -1,0 +1,28 @@
+{
+  "rows": 15420,
+  "train": 9252,
+  "validation": 3084,
+  "test": 3084,
+  "split": "stratified",
+  "fields": [
+    "PoliceReportFiled",
+    "WitnessPresent",
+    "Days_Policy_Claim"
+  ],
+  "threshold": 0.5008590817451477,
+  "roc_auc": 0.503394460345133,
+  "average_precision": 0.060922997037165263,
+  "precision": 0.060362173038229376,
+  "recall": 0.972972972972973,
+  "f1": 0.11367224502683929,
+  "confusion_matrix": [
+    [
+      97,
+      2802
+    ],
+    [
+      5,
+      180
+    ]
+  ]
+}

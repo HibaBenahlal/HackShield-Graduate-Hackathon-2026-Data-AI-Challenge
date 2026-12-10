@@ -62,13 +62,13 @@ L'analyse d'un sinistre automobile mobilise plusieurs pièces. Il faut identifie
 \end{enumerate}
 
 \subsection{Journal des preuves et contrôle des citations}
-Chaque entrée comporte un identifiant, un type de source, une référence, un constat, un niveau de confiance et des attributs structurés. Par exemple, la preuve du devis de 1\,850~EUR indique le fichier source et le montant extrait. L'arbitre reçoit ce registre. Le contrôle rejette les identifiants inconnus et, pour les cinq clauses fictives, vérifie la présence du passage qui soutient la règle correspondante. Un test inverse le sens de la clause de franchise et vérifie que la décision est rejetée au profit d'une revue humaine. Ce contrôle est adapté au corpus fourni. Une interprétation généralisable à d'autres contrats demanderait un corpus annoté et une évaluation dédiée.
+Chaque entrée comporte un identifiant, un type de source, une référence, un constat, un niveau de confiance et des attributs structurés. Par exemple, la preuve du devis de 1\,850~EUR indique le fichier source et le montant extrait. L'arbitre reçoit ce registre. Le contrôle rejette les identifiants inconnus et vérifie le texte des clauses du corpus. Il rejoue ensuite l'arbitrage à partir de l'EvidenceStore pour vérifier que la décision, le routage, le montant et l'ensemble des citations correspondent aux règles. Une couverture chiffrée doit citer le devis utilisé. Une citation de C-04 sans motif de revue fraude est rejetée. Un test inverse le sens de la clause de franchise et vérifie que la décision est rejetée au profit d'une revue humaine. Ce contrôle est adapté au corpus fourni. Une interprétation généralisable à d'autres contrats demanderait un corpus annoté et une évaluation dédiée.
 
 \subsection{Recherche et orientation}
 La référence lexicale BM25 classe les clauses pour des requêtes portant notamment sur la garantie collision, l'exclusion mécanique, les pièces manquantes et la franchise. Le mode optionnel encode les clauses et la requête avec BGE, fusionne les rangs lexical et dense, puis réordonne les candidats avec un cross-encoder. BART peut orienter les descriptions de dossiers en mode zero-shot. Un dossier dont le domaine automobile reste incertain est envoyé en revue. La configuration de base permet de rejouer les cas sans ces poids externes.
 
 \subsection{Arbitrage et risque}
-Les règles séparent l'éligibilité contractuelle du risque. Une exclusion établie ou une date hors période peut motiver un refus. Une pièce obligatoire inexploitable déclenche une revue. Un écart important entre la déclaration et le devis est consigné avec ses références. Pour une collision couverte et cohérente, le montant proposé est :
+Les règles séparent l'éligibilité contractuelle du risque. Une exclusion établie ou une date hors période peut motiver un refus. Une pièce obligatoire inexploitable déclenche une revue. Un écart important entre la déclaration et le devis est consigné avec ses références. Le signal S7 relève un devis daté avant le sinistre et conserve les dates et les références des deux pièces. La confiance de sortie est le minimum des scores des preuves citées. Cet indicateur heuristique n'est pas calibré. Pour une collision couverte et cohérente, le montant proposé est :
 \[
  \max\bigl(0,\ \min(\text{devis},\text{montant déclaré})-\text{franchise}\bigr).
 \]
@@ -80,7 +80,7 @@ XGBoost exploite des variables tabulaires disponibles dans le corpus de fraude e
 Source & Usage \\
 \midrule
 Kit VeriClaim & Quatre dossiers fictifs, polices, clauses et sorties de référence. Les résultats attendus servent à vérifier les décisions après leur production. \\
-Scénarios complémentaires & Dix cas de robustesse avec bornes de dates, pièces manquantes, franchise plafonnée et écarts de montant. Les pièces fictives sont réutilisées. \\
+Scénarios complémentaires & Onze cas de robustesse avec bornes de dates, pièces manquantes, franchise plafonnée, écarts de montant et devis antérieur au sinistre. Les pièces fictives sont réutilisées. \\
 VehiDE & 11\,621 photos d'entraînement appariées. Les 2\,324 photos référencées pour la validation officielle sont absentes de la copie locale. Un split local reproductible sert au test de faisabilité. \\
 Fraud Oracle & Jeu tabulaire de sinistres étiquetés. Le script sépare ajustement, choix du seuil et test final. Lorsqu'un identifiant de police est répété, la séparation s'effectue par groupe. \\
 \bottomrule
@@ -96,13 +96,13 @@ Dossier & Résultat & Justification principale \\
 \midrule
 CLM-SYN-001 & Couvert, 1\,550~EUR éligibles & Collision couverte et franchise de 300~EUR sur un devis de 1\,850~EUR. \\
 CLM-SYN-002 & Revue humaine & Devis inexploitable ou absent. \\
-CLM-SYN-003 & Revue fraude & Contradictions entre montant déclaré, devis et observations. \\
+CLM-SYN-003 & Revue fraude & Écart de montant et devis du 18 novembre 2026 antérieur au sinistre du 25 novembre 2026. \\
 CLM-SYN-004 & Non couvert & Panne mécanique exclue du périmètre collision. \\
 \bottomrule
 \end{tabularx}
 
 \subsection{Indicateurs et lecture des résultats}
-Le pipeline de base reproduit les quatre décisions et les routes attendues. Deux dossiers requièrent une revue. Aucune citation invalide n'a été publiée sur ces quatre dossiers. La suite complète, exécutée avec \texttt{pytest} sur la version intégrée, valide 86 tests et 7 sous-tests. Elle inclut les douze tests du pipeline. Sur les quatre dossiers, la latence moyenne est de 4,551 ms et le p95 de 5,420 ms. Le chronométrage couvre le traitement après le chargement des ressources et exclut le démarrage et les écritures JSON. Les résultats JSON conservent les preuves et les clauses pour permettre une vérification manuelle. Les dix scénarios du fichier \texttt{scenario-evaluation.json} concordent avec leurs résultats attendus. Ce sont des tests de robustesse synthétiques avec des pièces réutilisées. Ils ne mesurent pas les performances sur un portefeuille réel.
+Le pipeline de base reproduit les quatre décisions et les routes attendues. Deux dossiers requièrent une revue. Aucune citation invalide n'a été publiée sur ces quatre dossiers. La suite complète, exécutée avec \texttt{pytest} sur la version intégrée, valide 89 tests et 10 sous-tests. Elle inclut les quinze tests du pipeline. Sur les quatre dossiers, la latence moyenne est de 5,496 ms et le p95 de 12,643 ms. Le chronométrage couvre le traitement après le chargement des ressources et exclut le démarrage et les écritures JSON. Les résultats JSON conservent les preuves et les clauses pour permettre une vérification manuelle. Les onze scénarios du fichier \texttt{scenario-evaluation.json} concordent avec leurs résultats attendus. Ce sont des tests de robustesse synthétiques avec des pièces réutilisées. Ils ne mesurent pas les performances sur un portefeuille réel.
 
 Les métriques de vision sont exprimées sur une échelle de 0 à 1. Le fichier \texttt{vision-comparison.json} contient les mesures des deux détecteurs sur les mêmes 16 photos et 39 régions annotées. Les performances observées justifient de conserver une validation humaine des constats visuels.
 

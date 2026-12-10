@@ -41,7 +41,10 @@
         "confidence": 0.9,
         "attributes": {
           "severity": "none",
-          "zone": null,
+          "zone": "front",
+          "zones": [
+            "front"
+          ],
           "method": "svg_annotation"
         }
       },
@@ -114,7 +117,7 @@
       "ev-policy-coverage",
       "C-03"
     ],
-    "confidence": 0.5,
+    "confidence": 1.0,
     "needs_human_review": true,
     "missing_documents": [
       "repair_estimate"

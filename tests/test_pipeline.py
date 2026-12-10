@@ -32,6 +32,40 @@ class PipelineTests(unittest.TestCase):
     def test_covered_amount(self):
         self.assertEqual(self.run_case(self.claims[0])["decision"]["eligible_amount_eur"], 1550)
 
+    def test_covered_decision_requires_support(self):
+        result = self.run_case(self.claims[0])
+        store = result["evidence_store"]
+        decision = result["decision"]
+        self.assertTrue(any(entry["attributes"].get("clause_id") == "C-04"
+                            for entry in store["evidences"]))
+        self.assertTrue(validate_citations(decision, store))
+        for variant in (
+            dict(decision, citations=[item for item in decision["citations"]
+                                      if not item.startswith("ev-pdf-estimate-")]),
+            dict(decision, citations=decision["citations"] + ["C-04"]),
+            dict(decision, eligible_amount_eur=1500),
+        ):
+            with self.subTest(variant=variant):
+                self.assertFalse(validate_citations(variant, store))
+
+    def test_estimate_before_incident_triggers_review(self):
+        claim = copy.deepcopy(self.claims[0])
+        claim["incident"]["date"] = "2026-11-25"
+        decision = self.run_case(claim)["decision"]
+        self.assertEqual(decision["route"], "fraud_review")
+        self.assertIn("C-04", decision["citations"])
+        signals = [signal for signal in decision["fraud_signals"] if signal.startswith("S7")]
+        self.assertEqual(len(signals), 1)
+        self.assertIn("2026-11-18", signals[0])
+        self.assertIn("2026-11-25", signals[0])
+        self.assertIn("repair-estimate.txt", signals[0])
+
+    def test_image_extracts_a_different_zone(self):
+        result = self.run_case(self.claims[1])
+        image = next(entry for entry in result["evidence_store"]["evidences"]
+                     if entry["source_type"] == "image")
+        self.assertIn("front", image["attributes"]["zones"])
+
     def test_missing_estimate(self):
         claim = copy.deepcopy(self.claims[0])
         claim["attachments"].pop()

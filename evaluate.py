@@ -5,12 +5,13 @@ from run import write_json
 from vericlaim.core import index_contract, policy_index, process, validate_citations
 
 QUOTE = "../sample-claim/repair-estimate.txt"
+YEAR_END_QUOTE = "../sample-claim/repair-estimate-year-end.txt"
 SIDE = "../sample-claim/damage-left-side.svg"
 
 # Oracles fixés avant l'exécution. Les pièces fictives sont réutilisées.
 SCENARIOS = [
     ("date-debut", "2026-01-01", "collision", 1850, [QUOTE, SIDE], "covered", "automatic", 1550),
-    ("date-fin", "2026-12-31", "collision", 1850, [QUOTE, SIDE], "covered", "automatic", 1550),
+    ("date-fin", "2026-12-31", "collision", 1850, [YEAR_END_QUOTE, SIDE], "covered", "automatic", 1550),
     ("avant-periode", "2025-12-31", "collision", 1850, [QUOTE, SIDE], "not_covered", "automatic", 0),
     ("apres-periode", "2027-01-01", "collision", 1850, [QUOTE, SIDE], "not_covered", "automatic", 0),
     ("franchise-plafonnee", "2026-09-12", "collision", 200, [QUOTE, SIDE], "covered", "automatic", 0),
@@ -18,6 +19,7 @@ SCENARIOS = [
     ("devis-absent", "2026-09-12", "collision", 1850, [SIDE], "undetermined", "human_review", None),
     ("piece-introuvable", "2026-09-12", "collision", 1850, [QUOTE, "missing.svg"], "undetermined", "human_review", None),
     ("ecart-montant", "2026-09-12", "collision", 4100, [QUOTE, SIDE], "undetermined", "fraud_review", None),
+    ("devis-avant-sinistre", "2026-11-25", "collision", 1850, [QUOTE, SIDE], "undetermined", "fraud_review", None),
     ("panne-sans-piece", "2026-09-12", "mechanical_failure", 950, [], "not_covered", "automatic", 0),
 ]
 

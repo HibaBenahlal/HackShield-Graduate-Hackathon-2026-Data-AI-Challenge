@@ -10,9 +10,11 @@ from xml.etree import ElementTree
 
 from jsonschema import Draft202012Validator
 
+from .agents.document_agent import find_date
 from .citations import supports_clause
 from .llm import letter_for
 from .retrieval import retrieve
+from .zones import normalize_zones
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -49,9 +51,10 @@ def extract_attachment(path, source, index, detector=None):
             raise ValueError("SVG sans description")
         severity = "none" if "sans dommage" in title.lower() else (
             "moderate" if "zone rouge" in description.lower() else "unknown")
-        zone = "portière avant gauche" if "portiere avant gauche" in description else None
+        zones = normalize_zones(f"{title} {description}")
         return [evidence(f"image-{index}", "image", source, description, 0.9,
-                         severity=severity, zone=zone, method="svg_annotation")]
+                         severity=severity, zone=next(iter(zones), None), zones=zones,
+                         method="svg_annotation")]
     if suffix in IMAGE_TYPES:
         from PIL import Image
         with Image.open(path) as photo:
@@ -81,8 +84,10 @@ def extract_attachment(path, source, index, detector=None):
         raise ValueError("Montant TTC introuvable")
     amount = money(re.sub(r"\s", "", match[1]).replace(",", "."))
     zone = re.search(r"^Zone\s*:\s*(.+)$", document, re.MULTILINE)
+    estimate_date = find_date(document)
     return [evidence(f"pdf-estimate-{index}", "pdf", source, f"Devis TTC : {amount} EUR.",
-                     0.99, amount_eur=float(amount), zone=zone[1].strip() if zone else None)]
+                     0.99, amount_eur=float(amount), zone=zone[1].strip() if zone else None,
+                     estimate_date=estimate_date[0].isoformat() if estimate_date else None)]
 
 
 def index_contract(pack=PACK):
@@ -188,6 +193,19 @@ def assess(entries, errors):
                 score += 0.10
                 signals.append("S6 : déclaration plus de sept jours après l'incident.")
                 references.append("ev-form-incident")
+        early_estimates = [item for item in estimates
+                           if (estimate_date := item["attributes"].get("estimate_date"))
+                           and estimate_date < form["date"]]
+        if early_estimates:
+            score += 0.25
+            issues.append("Un devis est daté avant le sinistre.")
+            references.append("ev-form-incident")
+            for item in early_estimates:
+                estimate_date = item["attributes"]["estimate_date"]
+                signals.append(f"S7 : devis du {estimate_date} ({item['source_ref']}) "
+                               f"antérieur au sinistre du {form['date']} "
+                               f"({indexed['ev-form-incident']['source_ref']}).")
+                references.append(item["evidence_id"])
     if len({item["attributes"]["amount_eur"] for item in estimates}) > 1:
         issues.append("Plusieurs devis indiquent des montants différents.")
         references.extend(item["evidence_id"] for item in estimates)
@@ -213,17 +231,16 @@ def arbitrate(store):
     decision, route, amount = "undetermined", "human_review", None
     identifiers = [key for key in ("ev-form-incident", "ev-policy-coverage") if key in entries]
     clauses = []
-    confidence = 0.5
     if not form or not policy or any(error["status"] == "invalid_input" for error in store["errors"]):
         explanation = "Dossier invalide. Le gestionnaire doit vérifier les données d'entrée."
     elif form["incident_type"] == "mechanical_failure" or (
         form["incident_type"] == "collision" and "collision_damage" not in policy["coverage"]
     ):
-        decision, route, amount, confidence = "not_covered", "automatic", 0, .95
+        decision, route, amount = "not_covered", "automatic", 0
         clauses = ["C-02"] if form["incident_type"] == "mechanical_failure" else ["C-01"]
         explanation = "L'incident ne relève pas de la garantie collision."
     elif not policy["start"] <= form["date"] <= policy["end"]:
-        decision, route, amount, confidence = "not_covered", "automatic", 0, .95
+        decision, route, amount = "not_covered", "automatic", 0
         clauses = ["C-01"]
         explanation = "L'incident est hors période de garantie."
     elif form["incident_type"] != "collision":
@@ -232,7 +249,7 @@ def arbitrate(store):
         clauses = ["C-03"]
         explanation = "Une pièce obligatoire manque ou ne permet pas d'établir un constat."
     elif score >= .5 or store["consistency"]["status"] == "inconsistent":
-        route, confidence = "fraud_review", .82
+        route = "fraud_review"
         clauses = ["C-01", "C-04"]
         identifiers.extend(fraud["evidence_ids"])
         explanation = "Des contradictions doivent être vérifiées par un gestionnaire."
@@ -241,7 +258,7 @@ def arbitrate(store):
         explanation = "Les signaux ou la qualité des pièces nécessitent une vérification."
         identifiers.extend(fraud["evidence_ids"])
     else:
-        decision, route, confidence = "covered", "automatic", .9
+        decision, route = "covered", "automatic"
         eligible = min(money(form["amount_eur"]), money(estimates[0]["attributes"]["amount_eur"]))
         amount = float(max(Decimal(0), eligible - money(policy["deductible_eur"])))
         clauses = ["C-01", "C-05"]
@@ -249,6 +266,7 @@ def arbitrate(store):
         explanation = f"Collision couverte. Montant éligible après franchise : {amount:g} EUR."
     missing = [label for label, found in (("repair_estimate", estimates), ("damage_image", images)) if not found]
     citations = list(dict.fromkeys(identifiers + clauses))
+    confidence = min((entries[key]["confidence"] for key in identifiers if key in entries), default=0.0)
     return dict(claim_id=store["claim_id"], decision=decision, route=route, fraud_score=score,
                 fraud_risk=risk, fraud_signals=fraud["signals"], eligible_amount_eur=amount,
                 citations=citations, confidence=confidence, needs_human_review=route != "automatic",
@@ -263,7 +281,17 @@ def validate_citations(decision, store):
                   if "clause_id" in entry["attributes"]
                   and supports_clause(entry["attributes"]["clause_id"], entry["claim"])}
     citations = set(decision["citations"])
-    return (bool(citations) or decision["route"] != "automatic") and citations <= evidence_ids | clause_ids
+    if not citations <= evidence_ids | clause_ids:
+        return False
+    if any(error["status"] == "citation_invalid" for error in store["errors"]):
+        return (decision["decision"], decision["route"], decision["eligible_amount_eur"], citations) == (
+            "undetermined", "human_review", None, set())
+    # Replay the deterministic rules on structured evidence to require the support
+    # used for this decision, including the specific estimate used for the amount.
+    supported = arbitrate(store)
+    return (citations == set(supported["citations"])
+            and all(decision[key] == supported[key] for key in
+                    ("decision", "route", "eligible_amount_eur")))
 
 
 def process(claim, policies, contract, directory=PACK, detector=None, ollama_model=None,
@@ -299,7 +327,7 @@ def process(claim, policies, contract, directory=PACK, detector=None, ollama_mod
                  fraud=fraud, consistency=consistency, errors=errors)
     schema_errors = list(STORE_VALIDATOR.iter_errors(store))
     if schema_errors:
-        errors.extend(dict(status="schema_invalid", message=error.message,
+        errors.extend(dict(status="invalid_input", reason="schema_invalid", message=error.message,
                            path=list(error.absolute_path)) for error in schema_errors)
         fraud, consistency = assess([], errors)
         store.update(evidences=[], fraud=fraud, consistency=consistency)
@@ -308,7 +336,7 @@ def process(claim, policies, contract, directory=PACK, detector=None, ollama_mod
     if not validate_citations(decision, store):
         errors.append(dict(status="citation_invalid", message="Décision rejetée par le contrôle des citations."))
         decision.update(decision="undetermined", route="human_review", eligible_amount_eur=None,
-                        needs_human_review=True, citations=[],
+                        needs_human_review=True, citations=[], confidence=0.0,
                         explanation="Citations invalides. Le dossier doit être vérifié.")
     letter, letter_mode = letter_for(decision, ollama_model)
     return {"evidence_store": store, "decision": decision, "letter": letter, "letter_mode": letter_mode}

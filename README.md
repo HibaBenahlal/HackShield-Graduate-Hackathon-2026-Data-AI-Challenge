@@ -20,7 +20,13 @@ du ton de la lettre. Les faits et le routage restent calculés par les règles P
 Les pièces alimentent l'EvidenceStore. La recherche BM25 ajoute les clauses pertinentes,
 puis l'arbitre reçoit la fiche structurée. Le score de risque est un score de règles
 et les résultats de référence servent uniquement à vérifier la sortie du pipeline.
-La validation des citations vérifie leurs références dans la fiche.
+La validation rejoue l'arbitrage sur l'EvidenceStore et exige les preuves et clauses
+utilisées par les règles. Une couverture chiffrée exige notamment la référence du
+devis utilisé et un montant cohérent avec la franchise. Un devis antérieur au
+sinistre déclenche le signal S7, avec les dates et les références des pièces.
+La confiance de sortie reprend le plus faible score des preuves citées, ou zéro
+en l'absence de preuve validée. C'est un indicateur heuristique de la qualité des
+preuves, sans calibration probabiliste.
 
 
 La suite de schémas et chargeurs issue du commit de l'équipe est disponible avec
@@ -143,7 +149,7 @@ Les règles restent le mode par défaut.
 
 Les métriques dans `results/metrics.json` portent sur les quatre cas fournis.
 Le pipeline de base utilise BM25, des règles explicables et une lettre à contenu déterministe.
-Les dix scénarios supplémentaires dans `results/scenario-evaluation.json`
+Les onze scénarios supplémentaires dans `results/scenario-evaluation.json`
 évaluent la robustesse avec des pièces fictives réutilisées.
 Les références de citations et le sens des cinq clauses fictives sont contrôlés.
 Le [rapport technique](results/rapport-vericlaim.pdf) est disponible au format PDF.

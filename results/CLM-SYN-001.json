@@ -41,7 +41,10 @@
         "confidence": 0.9,
         "attributes": {
           "severity": "moderate",
-          "zone": "portière avant gauche",
+          "zone": "front_left_door",
+          "zones": [
+            "front_left_door"
+          ],
           "method": "svg_annotation"
         }
       },
@@ -53,7 +56,8 @@
         "confidence": 0.99,
         "attributes": {
           "amount_eur": 1850.0,
-          "zone": "aile avant gauche et portiere avant gauche"
+          "zone": "aile avant gauche et portiere avant gauche",
+          "estimate_date": "2026-11-18"
         }
       },
       {

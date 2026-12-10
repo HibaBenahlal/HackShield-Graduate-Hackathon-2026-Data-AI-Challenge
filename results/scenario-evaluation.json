@@ -1,6 +1,6 @@
 {
-  "passed": 10,
-  "total": 10,
+  "passed": 11,
+  "total": 11,
   "scenarios": [
     {
       "id": "date-debut",
@@ -124,6 +124,21 @@
     },
     {
       "id": "ecart-montant",
+      "expected": [
+        "undetermined",
+        "fraud_review",
+        null
+      ],
+      "actual": [
+        "undetermined",
+        "fraud_review",
+        null
+      ],
+      "matches": true,
+      "valid_citations": true
+    },
+    {
+      "id": "devis-avant-sinistre",
       "expected": [
         "undetermined",
         "fraud_review",

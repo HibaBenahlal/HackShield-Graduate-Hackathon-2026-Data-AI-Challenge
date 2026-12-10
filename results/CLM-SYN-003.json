@@ -39,7 +39,10 @@
         "confidence": 0.9,
         "attributes": {
           "severity": "moderate",
-          "zone": "portière avant gauche",
+          "zone": "front_left_door",
+          "zones": [
+            "front_left_door"
+          ],
           "method": "svg_annotation"
         }
       },
@@ -51,7 +54,8 @@
         "confidence": 0.99,
         "attributes": {
           "amount_eur": 1850.0,
-          "zone": "aile avant gauche et portiere avant gauche"
+          "zone": "aile avant gauche et portiere avant gauche",
+          "estimate_date": "2026-11-18"
         }
       },
       {
@@ -96,12 +100,13 @@
       }
     ],
     "fraud": {
-      "score": 0.75,
+      "score": 1.0,
       "signals": [
         "S1 : montant déclaré 9800 EUR contre un devis de 1850 EUR.",
         "S2 : dommage déclaré majeur et illustration décrivant un dommage modéré.",
         "S4 : déclaration nocturne ou incertaine.",
-        "S5 : incident moins de 183 jours après le début de la garantie."
+        "S5 : incident moins de 183 jours après le début de la garantie.",
+        "S7 : devis du 2026-11-18 (../sample-claim/repair-estimate.txt) antérieur au sinistre du 2026-11-25 (claims.json#CLM-SYN-003/incident)."
       ],
       "evidence_ids": [
         "ev-form-incident",
@@ -115,7 +120,8 @@
     "consistency": {
       "status": "inconsistent",
       "issues": [
-        "Écart important entre déclaration et devis."
+        "Écart important entre déclaration et devis.",
+        "Un devis est daté avant le sinistre."
       ]
     },
     "errors": []
@@ -124,13 +130,14 @@
     "claim_id": "CLM-SYN-003",
     "decision": "undetermined",
     "route": "fraud_review",
-    "fraud_score": 0.75,
+    "fraud_score": 1.0,
     "fraud_risk": "high",
     "fraud_signals": [
       "S1 : montant déclaré 9800 EUR contre un devis de 1850 EUR.",
       "S2 : dommage déclaré majeur et illustration décrivant un dommage modéré.",
       "S4 : déclaration nocturne ou incertaine.",
-      "S5 : incident moins de 183 jours après le début de la garantie."
+      "S5 : incident moins de 183 jours après le début de la garantie.",
+      "S7 : devis du 2026-11-18 (../sample-claim/repair-estimate.txt) antérieur au sinistre du 2026-11-25 (claims.json#CLM-SYN-003/incident)."
     ],
     "eligible_amount_eur": null,
     "citations": [
@@ -141,7 +148,7 @@
       "C-01",
       "C-04"
     ],
-    "confidence": 0.82,
+    "confidence": 0.9,
     "needs_human_review": true,
     "missing_documents": [],
     "explanation": "Des contradictions doivent être vérifiées par un gestionnaire."

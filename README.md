@@ -146,7 +146,7 @@ Le pipeline de base utilise BM25, des règles explicables et une lettre à conte
 Les dix scénarios supplémentaires dans `results/scenario-evaluation.json`
 évaluent la robustesse avec des pièces fictives réutilisées.
 Les références de citations et le sens des cinq clauses fictives sont contrôlés.
-Le rapport source `results/rapport-vericlaim.tex` est autonome et s'ouvre dans Overleaf.
+Le [rapport technique](results/rapport-vericlaim.pdf) est disponible au format PDF.
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
 

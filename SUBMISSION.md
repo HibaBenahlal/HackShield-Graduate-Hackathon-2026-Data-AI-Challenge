@@ -5,7 +5,7 @@ Le prototype prend un dossier de sinistre automobile et produit un registre de p
 ## Livrables
 
 - [README](README.md) — installation et lancement du prototype et de l'interface.
-- [Rapport PDF](results/rapport-vericlaim.pdf) et [source LaTeX actualisée](results/rapport-vericlaim.tex) - architecture, protocole, résultats et limites. Les chiffres de la dernière exécution figurent aussi dans les métriques JSON.
+- [Rapport PDF](results/rapport-vericlaim.pdf) - architecture, protocole, résultats et limites. Les chiffres de la dernière exécution figurent aussi dans les métriques JSON.
 - [Exemple de décision](results/CLM-SYN-001.json) et [métriques de la démonstration](results/metrics.json).
 - [Cas de revue fraude](results/CLM-SYN-003.json) et [évaluation complémentaire](results/scenario-evaluation.json).
 - [Dossier personnalisé](data/custom-demo/claim.json) — exemple reproductible avec les pièces fictives du kit.

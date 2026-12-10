@@ -13,24 +13,107 @@ python -m venv .venv
 ```
 
 `run.py --claim-id CLM-SYN-001` exécute un seul dossier. Les résultats JSON contiennent
-les preuves, la décision et le projet de lettre. L'interface Streamlit permet de parcourir
-les quatre dossiers fictifs. Avec Ollama actif, `--ollama-model llama3.2` active le choix
-du ton de la lettre. Les faits et le routage restent calculés par les règles Python.
+les preuves, la décision et le projet de lettre. Avec Ollama actif, `--ollama-model llama3.2`
+active le choix du ton de la lettre. Les faits et le routage restent calculés par les règles Python.
 
 Les pièces alimentent l'EvidenceStore. La recherche BM25 ajoute les clauses pertinentes,
 puis l'arbitre reçoit la fiche structurée. Le score de risque est un score de règles
 et les résultats de référence servent uniquement à vérifier la sortie du pipeline.
-La validation des citations vérifie leurs références dans la fiche.
+La décision contient aussi la règle appliquée en clair (`rule_fired`), la **fiabilité des preuves**
+citées (champ `confidence`) et la durée de chaque étape (`latency_ms`). La fiabilité des preuves
+mesure la qualité des éléments cités, pas la certitude de la décision : un dossier aux preuves
+fiables peut être confié à un gestionnaire (par exemple CLM-SYN-002, pièce manquante, 100 %).
 
-
-La suite de schémas et chargeurs issue du commit de l'équipe est disponible avec
-les dépendances de développement. Le pipeline de démonstration est vérifiable
-avec la commande unittest ci-dessus.
+La suite complète (moteur, agents et interface, 115 tests) demande seulement pytest en plus des
+dépendances de base. Le pipeline de démonstration seul est vérifiable avec la commande unittest ci-dessus.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt pytest
 .\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe evaluate.py
 ```
+
+### Interface ClairSinistre
+
+ClairSinistre (« Analyse explicable des sinistres auto ») est l'interface Streamlit du prototype.
+Elle s'adresse à un gestionnaire de sinistres non technicien : vocabulaire métier, aucun
+identifiant technique par défaut. Le **mode expert** de la barre latérale affiche les
+identifiants de preuves, les scores bruts, le contrôle détaillé des citations et les JSON.
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+L'interface fonctionne sans appel réseau externe (aucune police ni image hébergée ailleurs,
+statistiques d'usage désactivées dans `.streamlit/config.toml`). Elle lit les résultats publiés
+dans `results/` : relancer `run.py --all` et `evaluate.py` pour les mettre à jour.
+
+| Page | Contenu |
+| --- | --- |
+| Accueil | Le fonctionnement en trois étapes (déposer, analyser, décider ou orienter), les chiffres clés de `results/` et l'avertissement « prototype sur données fictives ». |
+| Déclarer un sinistre | Formulaire guidé (police, date, type, description, montant, photos, devis) avec vérifications en direct et bouton « Remplir avec un exemple ». Les pièces sont enregistrées dans `data/raw/uploads/<id>/` (non versionné), le dossier est analysé puis la page Résultat s'ouvre. |
+| Résultat d'un dossier | Carte de décision (couleur, icône et texte), détail du montant, règle appliquée et points à vérifier reliés à leurs preuves, niveau de risque, preuves, clauses citées avec leur niveau de vérification, parcours chronométré et projet de lettre téléchargeable. Un dossier s'ouvre aussi par lien : `/resultat?dossier=CLM-SYN-003`. |
+| File de revue | Dossiers en revue humaine ou en revue de vérification, triés par priorité, filtrables, avec trois actions de démonstration enregistrées dans `results/tmp/review_log.json` (non versionné). |
+| Performance et limites | Dossiers de référence et scénarios (attendu / obtenu), taux de revue, temps par étape, benchmark XGBoost, comparaison vision, coût et limites connues. |
+| Méthode | Parcours d'un dossier, rôle des modules, points d'attention et leurs poids, clauses en clair, contrôle des citations, ce que l'arbitre voit et ne voit pas. |
+
+Le libellé technique `fraud_review` est affiché « revue de vérification » : un point
+d'attention déclenche une vérification par un gestionnaire, jamais une conclusion sur l'assuré.
+
+Structure de l'interface :
+
+```text
+app.py               Point d'entrée : st.navigation, en-tête, mode expert
+.streamlit/config.toml  Thème et désactivation des statistiques d'usage
+ui/
+  theme.py           Couleurs, CSS et en-tête commun
+  texts.py           Vocabulaire métier, glossaire, formats français
+  components.py      Carte de décision, jauge, preuves, clauses, parcours, lettre
+  data.py            Analyses en cache, résultats publiés, dépôts, journal de revue
+  pages/             Les six pages
+```
+
+### Test de bout en bout
+
+`tests/e2e/test_parcours.py` parcourt l'interface dans un vrai navigateur avec Playwright :
+accueil, résultats des quatre dossiers de référence, onglets, dépôt d'un dossier (avec et sans
+devis), formulaire incomplet, file de revue, pages Performance et Méthode, mode expert et
+rechargement. Il démarre lui-même `streamlit run app.py` sur un port libre, vérifie qu'aucune
+exception n'apparaît et enregistre une capture pleine page à chaque étape dans
+`results/screenshots/` (légendes prêtes pour le rapport dans
+[LEGENDES.md](results/screenshots/LEGENDES.md)). Le journal de revue et les dossiers déposés
+pendant le test sont remis à leur état initial à la fin.
+
+Le test utilise Google Chrome déjà installé sur le poste (`channel="chrome"`). Sans Chrome,
+installer le navigateur de Playwright avec `python -m playwright install chromium`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-e2e.txt
+.\.venv\Scripts\python.exe -m pytest -m e2e tests/e2e -v
+```
+
+Ces tests portent le marqueur `e2e` : la commande `pytest` par défaut ne les lance pas
+(`addopts = -m "not e2e"` dans `pytest.ini`), et ils sont ignorés si Playwright n'est pas installé.
+
+### Chaîne de production et outil d'inspection
+
+La décision publiée est produite par **`vericlaim/core.py`**, utilisé par `run.py`,
+`evaluate.py` et l'interface : validation, extraction des pièces, points d'attention,
+recherche des clauses, arbitrage sur l'EvidenceStore seul et contrôle des citations.
+`vericlaim/agents/` et `vericlaim/inspect_claim.py` forment l'**outil d'inspection détaillée
+de l'extraction** : ils décomposent chaque pièce en preuves fines pour l'analyse et le
+débogage, mais ne participent pas à la décision.
+
+Points d'attention de `core.py` (collisions accompagnées d'un devis) : S1 écart déclaration /
+devis (0,35), S2 gravité déclarée / image (0,20), S3 zone du devis différente de la zone de
+l'image (0,15), S4 circonstances imprécises (0,10), S5 contrat récent (0,10), S6 déclaration
+tardive (0,10), S7 devis daté avant le sinistre (0,35). S1 et S7 sont des contradictions
+matérielles qui déclenchent une revue de vérification.
+
+Le contrôle des citations (`vericlaim/citations.py`) vérifie trois niveaux : la référence existe,
+le sens de la clause est vérifié, la clause est compatible avec l'issue (`CLAUSE_DECISIONS`).
+Une décision « couvert » doit citer la police et un devis ; un refus doit citer la déclaration
+et la police. `citation_report` donne le détail par citation, `validate_citations` reste booléenne.
 
 ### Inspection par les agents
 
@@ -143,8 +226,10 @@ Les règles restent le mode par défaut.
 
 Les métriques dans `results/metrics.json` portent sur les quatre cas fournis.
 Le pipeline de base utilise BM25, des règles explicables et une lettre à contenu déterministe.
-Les dix scénarios supplémentaires dans `results/scenario-evaluation.json`
-évaluent la robustesse avec des pièces fictives réutilisées.
+Les onze scénarios supplémentaires dans `results/scenario-evaluation.json`
+évaluent la robustesse avec des pièces fictives réutilisées. Le scénario `date-fin` utilise
+le devis de test `data/eval-fixtures/repair-estimate-2027-01-04.txt`, daté après le sinistre ;
+le scénario `devis-anterieur` vérifie que S7 déclenche une revue de vérification.
 Les références de citations et le sens des cinq clauses fictives sont contrôlés.
 Le [rapport technique](results/rapport-vericlaim.pdf) est disponible au format PDF.
 

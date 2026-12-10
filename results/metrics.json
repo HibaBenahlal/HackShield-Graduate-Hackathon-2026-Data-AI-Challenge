@@ -4,7 +4,7 @@
   "human_reviews": 2,
   "invalid_citations": 0,
   "rejected_citation_outputs": 0,
-  "mean_ms": 4.551,
-  "p95_ms": 5.42,
-  "max_ms": 5.502
+  "mean_ms": 12.679,
+  "p95_ms": 34.09,
+  "max_ms": 39.166
 }

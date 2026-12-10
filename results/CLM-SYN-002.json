@@ -41,7 +41,11 @@
         "confidence": 0.9,
         "attributes": {
           "severity": "none",
-          "zone": null,
+          "zone": "front_bumper",
+          "zone_keys": [
+            "front",
+            "front_bumper"
+          ],
           "method": "svg_annotation"
         }
       },
@@ -99,7 +103,13 @@
         "Devis exploitable manquant."
       ]
     },
-    "errors": []
+    "errors": [
+      {
+        "status": "needs_human_review",
+        "route": "human_review",
+        "message": "Une pièce obligatoire (devis ou photo des dommages) manque : examen par un gestionnaire (clause C-03)."
+      }
+    ]
   },
   "decision": {
     "claim_id": "CLM-SYN-002",
@@ -114,12 +124,22 @@
       "ev-policy-coverage",
       "C-03"
     ],
-    "confidence": 0.5,
+    "confidence": 1.0,
     "needs_human_review": true,
     "missing_documents": [
       "repair_estimate"
     ],
-    "explanation": "Une pièce obligatoire manque ou ne permet pas d'établir un constat."
+    "explanation": "Une pièce obligatoire manque ou ne permet pas d'établir un constat.",
+    "rule_fired": "Une pièce obligatoire (devis ou photo des dommages) manque : examen par un gestionnaire (clause C-03).",
+    "latency_ms": {
+      "validation": 0.029,
+      "extraction": 4.44,
+      "risk": 0.021,
+      "clauses": 0.646,
+      "decision": 0.019,
+      "citations": 0.119,
+      "letter": 0.002
+    }
   },
   "letter": "Objet : dossier CLM-SYN-002\n\nMadame, Monsieur,\n\nUne pièce obligatoire manque ou ne permet pas d'établir un constat.\n\nCordialement,\nService sinistres VeriClaim",
   "letter_mode": "template"

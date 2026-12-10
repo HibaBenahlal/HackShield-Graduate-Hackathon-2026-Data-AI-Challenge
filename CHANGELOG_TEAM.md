@@ -87,3 +87,54 @@ Les fichiers de `data/` et `contracts/` ne sont pas modifiés.
 - Libellé de zone d'une image SVG : première zone précise trouvée dans `desc`, puis `<text>`, puis `title`. Les zones larges (« vue avant », « arrière ») ne servent qu'à défaut. `zone_keys` contient toutes les zones du texte.
 - La position d'une boîte YOLO est exprimée dans le repère de l'image : sans connaître l'angle de prise de vue, la gauche de l'image n'est pas la gauche du véhicule. Elle n'est donc pas convertie en `zone_keys`.
 - Les tests forcent un chemin de poids inexistant (fixture) pour ne jamais dépendre d'un modèle présent sur la machine.
+
+## Étape 4 - Corrections ciblées du moteur de décision
+
+Les fichiers du kit dans `data/` et `contracts/` ne sont pas modifiés. La chaîne de production reste `vericlaim/core.py`.
+
+### Ajouté
+- **Signal S7 « devis daté avant le sinistre »** (poids 0,35) : `extract_attachment` lit la ligne « Date du devis » (ISO ou jj/mm/aaaa) dans l'attribut `estimate_date`. Si cette date précède la date du sinistre, S7 cite `ev-form-incident` et la preuve du devis, et ajoute une contradiction matérielle (cohérence `inconsistent`, donc revue de vérification). Comme les autres signaux, il ne s'applique qu'aux collisions : CLM-SYN-004 (panne) reste à risque faible.
+- **Signal S3 « zone du devis ≠ zone de l'image »** (poids 0,15, non matériel) : `zone_keys` du devis et des images endommagées comparées avec `zones_overlap` (zone commune ou voisine).
+- Table `SIGNAL_WEIGHTS` dans `core.py` : source unique des poids S1 à S7 (aussi affichés par l'interface).
+- **Contrôle des citations niveau 3** (`vericlaim/citations.py`) : `CLAUSE_DECISIONS` (C-01 → couvert, non couvert, revue de vérification ; C-02 → non couvert ; C-03 → revue humaine ; C-04 → revue de vérification ; C-05 → couvert). La clé d'issue est la route si elle vaut `human_review` ou `fraud_review`, sinon la décision. Une décision « couvert » doit citer `ev-policy-coverage` et un devis ; « non couvert » doit citer `ev-form-incident` et `ev-policy-coverage`. Les contrôles existants (identifiant existant, sens de la clause par regex, identifiants en double) sont conservés.
+- `citation_report(decision, store)` : niveau atteint (0 à 3) et raison pour chaque citation, exigences de l'issue et liste des problèmes. `validate_citations` reste booléenne pour `run.py` et `evaluate.py`.
+- Décision enrichie : `rule_fired` (règle appliquée, en clair) et `latency_ms` (validation, extraction, risque, clauses, décision, citations, lettre).
+- `data/eval-fixtures/repair-estimate-2027-01-04.txt` (+ `README.md`) : copie du devis du kit datée du 4 janvier 2027.
+- `evaluate.py` : scénario `devis-anterieur` (sinistre du 20/11/2026, devis du 18/11/2026) qui doit aboutir en revue de vérification.
+- `tests/test_engine_rules.py` : 23 tests (date et zones extraites, S7 sur SYN-003, S7 absent hors collision, S7 seul suffisant, S3 non matériel, niveau 3 des citations dont covered + C-04, covered sans devis, not_covered + C-05 et C-09 rejetés, formule de confiance, seuil de 0,70, états d'erreur officiels, `rule_fired` et `latency_ms`).
+
+### Modifié
+- Extraction SVG : la zone n'est plus écrite en dur. Elle vient de `normalize_zones` appliqué au texte du SVG (`desc`, puis `<text>`, puis `title`) : `zone` = première zone précise, `zone_keys` = toutes les zones. Un SVG qui déclare un DOCTYPE ou des entités est refusé (`low_quality`).
+- Devis : attributs `zone_keys` et `estimate_date`.
+- **Confiance calculée** : (moyenne + minimum) / 2 des confiances des preuves citées × (1 − score de risque / 2), 0,5 sans preuve. Une décision automatique sous 0,70 passe en revue humaine (citation de C-03 si la clause est indexée). CLM-SYN-001 reste automatique (confiance 0,936).
+- **États d'erreur officiels uniquement** : `schema_invalid` devient `extraction_failed` avec le détail dans le message ; `needs_human_review` est ajouté aux erreurs quand la route n'est pas automatique. L'arbitre ignore cette erreur informative.
+- Le score de risque est plafonné à 1,0 (valeur flottante).
+- `tests/test_pipeline.py` : recherche des statuts d'erreur dans la liste (et non plus en dernière position) et comparaison de l'arbitre rejoué hors `latency_ms`.
+- `results/` régénéré avec `run.py --all` et `evaluate.py`.
+
+### Scénario `date-fin`
+Avec S7, le scénario `date-fin` (sinistre du 31/12/2026) passait en revue de vérification : le devis du kit est daté du 18/11/2026, donc avant le sinistre. Son oracle (couvert, automatique, 1 550 €) n'est pas modifié : ce scénario mesure la borne de fin de garantie, pas la date du devis. Il utilise désormais le devis de test daté du 4 janvier 2027 (même montant, même zone). Le comportement de S7 est mesuré séparément par le scénario `devis-anterieur`.
+
+### Résultats
+- 4 cas de référence conformes. CLM-SYN-003 : signaux S1, S2, S4, S5 et S7, score 1,0 (0,75 avant), risque élevé, revue de vérification.
+- 11/11 scénarios conformes (10/10 avant).
+- 115 tests pytest (86 avant).
+
+## Étape 5 - Interface ClairSinistre
+
+Refonte de l'interface Streamlit pour un gestionnaire de sinistres non technicien et pour le jury. Aucune nouvelle dépendance : Streamlit et Altair. Aucun appel réseau externe.
+
+### Ajouté
+- `app.py` : point d'entrée avec `st.navigation`, mise en page large, en-tête « ClairSinistre — Analyse explicable des sinistres auto — VeriClaim · Data Nomads » sur chaque page, interrupteur « Mode expert » dans la barre latérale.
+- `.streamlit/config.toml` : thème clair, couleur principale bleu marine, police sans empattement, statistiques d'usage désactivées.
+- `ui/theme.py` (CSS et en-tête), `ui/texts.py` (vocabulaire métier, glossaire, formats français, libellés des points d'attention et des clauses), `ui/components.py` (composants réutilisables), `ui/data.py` (analyses en cache, résultats publiés, dépôts, journal de revue).
+- Six pages dans `ui/pages/` : Accueil, Déclarer un sinistre, Résultat d'un dossier, File de revue, Performance et limites, Méthode.
+- `tests/test_ui.py` : 6 tests `streamlit.testing.v1.AppTest` (chaque page se charge sans exception, en mode normal et expert, sans mot accusateur ; SYN-001 affiche « couvert » et 1 550 ; SYN-003 en revue de vérification avec le devis antérieur ; la file contient SYN-002 et SYN-003 ; l'exemple déposé produit une décision ; formulaire incomplet non envoyable).
+
+### Choix
+- Couleur, icône et texte pour chaque issue (jamais la couleur seule) : vert couvert, rouge non couvert, orange revue humaine, violet revue de vérification.
+- Le libellé `fraud_review` est affiché « revue de vérification », avec une explication. Les points d'attention décrivent des faits (« Le devis est daté avant le sinistre »), jamais une intention.
+- Identifiants de preuves, scores bruts et JSON réservés au mode expert.
+- Les pièces déposées sont enregistrées dans `data/raw/uploads/<id>/` et les actions de revue dans `results/tmp/review_log.json` : deux dossiers déjà ignorés par Git. Les actions de revue sont une démonstration et ne déclenchent aucun envoi.
+- Les photos JPG ou PNG ne sont pas analysées sans le module de vision : le dossier part en revue humaine, avec un message qui l'explique.
+- Le parcours affiché suit l'ordre réel d'exécution : le risque est évalué avant la recherche des clauses, car la recherche en dépend.

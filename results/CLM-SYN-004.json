@@ -39,7 +39,12 @@
         "confidence": 0.99,
         "attributes": {
           "amount_eur": 1850.0,
-          "zone": "aile avant gauche et portiere avant gauche"
+          "zone": "aile avant gauche et portiere avant gauche",
+          "zone_keys": [
+            "front_left_fender",
+            "front_left_door"
+          ],
+          "estimate_date": "2026-11-18"
         }
       },
       {
@@ -101,12 +106,22 @@
       "ev-policy-coverage",
       "C-02"
     ],
-    "confidence": 0.95,
+    "confidence": 1.0,
     "needs_human_review": false,
     "missing_documents": [
       "damage_image"
     ],
-    "explanation": "L'incident ne relève pas de la garantie collision."
+    "explanation": "L'incident ne relève pas de la garantie collision.",
+    "rule_fired": "Une panne mécanique sans collision est exclue de la garantie collision (clause C-02).",
+    "latency_ms": {
+      "validation": 0.029,
+      "extraction": 1.253,
+      "risk": 0.018,
+      "clauses": 0.473,
+      "decision": 0.018,
+      "citations": 0.129,
+      "letter": 0.002
+    }
   },
   "letter": "Objet : dossier CLM-SYN-004\n\nMadame, Monsieur,\n\nL'incident ne relève pas de la garantie collision.\n\nCordialement,\nService sinistres VeriClaim",
   "letter_mode": "template"

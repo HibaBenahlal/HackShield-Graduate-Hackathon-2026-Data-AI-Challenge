@@ -41,7 +41,10 @@
         "confidence": 0.9,
         "attributes": {
           "severity": "moderate",
-          "zone": "portière avant gauche",
+          "zone": "front_left_door",
+          "zone_keys": [
+            "front_left_door"
+          ],
           "method": "svg_annotation"
         }
       },
@@ -53,7 +56,12 @@
         "confidence": 0.99,
         "attributes": {
           "amount_eur": 1850.0,
-          "zone": "aile avant gauche et portiere avant gauche"
+          "zone": "aile avant gauche et portiere avant gauche",
+          "zone_keys": [
+            "front_left_fender",
+            "front_left_door"
+          ],
+          "estimate_date": "2026-11-18"
         }
       },
       {
@@ -116,10 +124,20 @@
       "C-01",
       "C-05"
     ],
-    "confidence": 0.9,
+    "confidence": 0.936,
     "needs_human_review": false,
     "missing_documents": [],
-    "explanation": "Collision couverte. Montant éligible après franchise : 1550 EUR."
+    "explanation": "Collision couverte. Montant éligible après franchise : 1550 EUR.",
+    "rule_fired": "Collision pendant la période de garantie, pièces cohérentes : prise en charge du plus petit montant entre déclaration et devis, moins la franchise (clauses C-01 et C-05).",
+    "latency_ms": {
+      "validation": 0.059,
+      "extraction": 38.153,
+      "risk": 0.026,
+      "clauses": 0.639,
+      "decision": 0.048,
+      "citations": 0.202,
+      "letter": 0.003
+    }
   },
   "letter": "Objet : dossier CLM-SYN-001\n\nMadame, Monsieur,\n\nCollision couverte. Montant éligible après franchise : 1550 EUR.\n\nCordialement,\nService sinistres VeriClaim",
   "letter_mode": "template"

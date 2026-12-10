@@ -4,6 +4,10 @@ import unittest
 from vericlaim.core import PACK, ROOT, arbitrate, cases, index_contract, load, policy_index, process, validate_citations
 
 
+def statuses(result):
+    return [error["status"] for error in result["evidence_store"]["errors"]]
+
+
 class PipelineTests(unittest.TestCase):
     def setUp(self):
         self.claims = cases()
@@ -27,7 +31,9 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(decision["fraud_risk"], expected["fraud_risk"])
                 self.assertLessEqual(set(expected["required_citations"]), set(decision["citations"]))
                 self.assertTrue(validate_citations(decision, store))
-                self.assertEqual(arbitrate(copy.deepcopy(store)), decision)
+                replay = dict(decision)
+                replay.pop("latency_ms")
+                self.assertEqual(arbitrate(copy.deepcopy(store)), replay)
 
     def test_covered_amount(self):
         self.assertEqual(self.run_case(self.claims[0])["decision"]["eligible_amount_eur"], 1550)
@@ -78,19 +84,19 @@ class PipelineTests(unittest.TestCase):
         result = process(self.claims[0], self.policies, contract)
         self.assertEqual(result["decision"]["route"], "human_review")
         self.assertEqual(result["decision"]["citations"], [])
-        self.assertEqual(result["evidence_store"]["errors"][-1]["status"], "citation_invalid")
+        self.assertIn("citation_invalid", statuses(result))
 
     def test_clause_with_reversed_meaning_is_rejected(self):
         contract = dict(self.contract)
         contract["C-05"] = contract["C-05"].replace("is subtracted", "is not subtracted")
         result = process(self.claims[0], self.policies, contract)
         self.assertEqual(result["decision"]["route"], "human_review")
-        self.assertEqual(result["evidence_store"]["errors"][-1]["status"], "citation_invalid")
+        self.assertIn("citation_invalid", statuses(result))
 
     def test_out_of_domain_router_sends_for_review(self):
         result = process(self.claims[0], self.policies, self.contract, router=lambda _: False)
         self.assertEqual(result["decision"]["route"], "human_review")
-        self.assertEqual(result["evidence_store"]["errors"][-1]["status"], "invalid_input")
+        self.assertIn("invalid_input", statuses(result))
 
     def test_large_difference(self):
         claim = dict(self.claims[0], estimated_amount_eur=9000)

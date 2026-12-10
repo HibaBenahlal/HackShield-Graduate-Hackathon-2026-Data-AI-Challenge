@@ -11,3 +11,13 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+
+# VeriClaim team additions
+data/vehide/*
+!data/vehide/README.md
+*.pt
+*.onnx
+runs/
+models/
+.venv/
+results/tmp/

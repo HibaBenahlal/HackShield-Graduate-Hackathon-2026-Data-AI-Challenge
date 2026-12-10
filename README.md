@@ -1,3 +1,30 @@
+## Solution de l'équipe <NOM_SQUAD>
+
+> Section maintenue par l'équipe ; le contenu original du kit de départ suit plus bas. Journal des changements : [CHANGELOG_TEAM.md](CHANGELOG_TEAM.md).
+
+### Installation (Python 3.11)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate          # Linux/macOS : source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env          # Linux/macOS : cp .env.example .env
+pytest
+```
+
+### Structure du code
+
+```text
+vericlaim/
+  config.py      Chemins du projet et lecture du .env
+  schemas.py     Modèles Pydantic v2 (Claim, Policy, Evidence, EvidenceStore, Decision...)
+  loaders.py     Chargement claims / polices / contrat / labels + validation JSON Schema
+  agents/        Agents (à venir)
+tests/           Tests pytest
+```
+
+---
+
 # VeriClaim Hackathon
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.

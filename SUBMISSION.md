@@ -1,4 +1,4 @@
-# Rendu VeriClaim — Data Nomads
+﻿# Rendu VeriClaim — Data Nomads
 
 Le prototype prend un dossier de sinistre automobile et produit un registre de preuves, une décision de couverture, un score de risque explicable et un projet de lettre.
 
@@ -15,7 +15,7 @@ Le prototype prend un dossier de sinistre automobile et produit un registre de p
 
 Les quatre cas de référence concordent, dont deux orientations vers un gestionnaire.
 Les décisions publiées ne contiennent aucune citation invalide sur ces quatre cas.
-Les dix scénarios complémentaires concordent également. Les mesures de temps dans
+Les onze scénarios complémentaires concordent également. Les mesures de temps dans
 [metrics.json](results/metrics.json) couvrent le traitement du dossier après
 chargement des ressources, hors démarrage et écriture des fichiers. Le mode de base
 n'appelle aucune API payante. Le coût de calcul local et les performances sur un
